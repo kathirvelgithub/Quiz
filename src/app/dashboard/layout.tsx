@@ -1,0 +1,120 @@
+"use client";
+
+import React from 'react';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Bug, CheckCircle, ChevronDown, GanttChartSquare, Home, LogOut, Trophy } from "lucide-react";
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Progress } from '@/components/ui/progress';
+
+const roundLinks = [
+    { href: "/dashboard/round/1", label: "Round 1: Aptitude" },
+    { href: "/dashboard/round/2", label: "Round 2: Debugging" },
+    { href: "/dashboard/round/3", label: "Round 3: Logic" },
+];
+
+export default function DashboardLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    const pathname = usePathname();
+    const avatar = PlaceHolderImages.find(p => p.id === 'avatar-1');
+
+    // Mock progress
+    const [progress, setProgress] = React.useState(0);
+    React.useEffect(() => {
+        if(pathname.includes('round/1')) setProgress(0);
+        if(pathname.includes('round/2')) setProgress(33);
+        if(pathname.includes('round/3')) setProgress(66);
+        if(pathname.includes('results')) setProgress(100);
+
+    }, [pathname])
+
+
+    return (
+        <SidebarProvider>
+            <div className="flex min-h-screen">
+                <Sidebar>
+                    <SidebarHeader>
+                        <Link href="/" className="flex items-center gap-2">
+                           <Bug className="size-6 text-primary" />
+                           <span className="font-headline font-semibold text-lg">Debug Master</span>
+                        </Link>
+                    </SidebarHeader>
+                    <SidebarContent>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname === '/dashboard'}>
+                                    <Link href="/dashboard"><Home />Dashboard</Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                             <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/round')}>
+                                    <Link href="/dashboard/round/1"><GanttChartSquare />Rounds</Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={pathname === '/dashboard/results'}>
+                                    <Link href="/dashboard/results"><Trophy />Results</Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarContent>
+                    <SidebarFooter>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="w-full justify-start gap-2 px-2">
+                                     <Avatar className="h-8 w-8">
+                                        {avatar && <AvatarImage src={avatar.imageUrl} alt="User Avatar" />}
+                                        <AvatarFallback>JD</AvatarFallback>
+                                    </Avatar>
+                                    <div className="text-left">
+                                        <p className="text-sm font-medium">John Doe</p>
+                                        <p className="text-xs text-muted-foreground">john.doe@email.com</p>
+                                    </div>
+                                    <ChevronDown className="ml-auto size-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-56 mb-2">
+                                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem>
+                                    <LogOut className="mr-2 h-4 w-4" />
+                                    <span>Log out</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </SidebarFooter>
+                </Sidebar>
+                <div className="flex-1 flex flex-col">
+                    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-sm">
+                        <div className="container mx-auto px-4 sm:px-8 flex h-16 items-center justify-between">
+                            <div className="flex items-center gap-4">
+                               <SidebarTrigger className="md:hidden" />
+                               <h1 className="font-headline text-xl font-semibold hidden sm:block">
+                                    {pathname === '/dashboard' && 'Dashboard'}
+                                    {pathname.startsWith('/dashboard/round') && 'Hackathon Rounds'}
+                                    {pathname === '/dashboard/results' && 'My Results'}
+                                </h1>
+                            </div>
+                            <div className="flex items-center gap-4 w-full max-w-sm">
+                                <Progress value={progress} className="w-full" />
+                                <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
+                            </div>
+                        </div>
+                    </header>
+                    <main className="flex-1 p-4 sm:p-8 bg-background">
+                         <div className="container mx-auto">
+                            {children}
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </SidebarProvider>
+    );
+}
