@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Bug, Home, LogIn, Menu, UserPlus } from "lucide-react";
+import { Bug, Home, LogIn, Menu, Trophy, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,17 @@ export default function Header() {
                 {link.label}
               </Link>
             ))}
+             <Link
+                href="/leaderboard"
+                className={cn(
+                  "transition-colors hover:text-foreground/80",
+                  pathname.startsWith('/leaderboard')
+                    ? "text-foreground"
+                    : "text-foreground/60"
+                )}
+              >
+                Leaderboard
+              </Link>
              <Link
                 href="/dashboard"
                 className={cn(
@@ -98,6 +109,18 @@ export default function Header() {
                     <span>{link.label}</span>
                   </Link>
                 ))}
+                 <Link
+                  href="/leaderboard"
+                   className={cn(
+                      "flex items-center space-x-2 rounded-md px-3 py-2 text-sm font-medium",
+                      pathname.startsWith('/leaderboard')
+                        ? "bg-accent text-accent-foreground"
+                        : "hover:bg-accent/50"
+                    )}
+                >
+                  <Trophy className="h-5 w-5" />
+                  <span>Leaderboard</span>
+                </Link>
                 <Link
                   href="/dashboard"
                    className={cn(

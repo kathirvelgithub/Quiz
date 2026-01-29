@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bug, CheckCircle, ChevronDown, GanttChartSquare, Home, LogOut, Trophy } from "lucide-react";
+import { Bug, CheckCircle, ChevronDown, GanttChartSquare, Home, LogOut, Trophy, Maximize, Minimize } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -27,6 +27,8 @@ export default function DashboardLayout({
 
     // Mock progress
     const [progress, setProgress] = React.useState(0);
+    const [isFullscreen, setIsFullscreen] = React.useState(false);
+    
     React.useEffect(() => {
         if(pathname.includes('round/1')) setProgress(0);
         if(pathname.includes('round/2')) setProgress(33);
@@ -34,6 +36,35 @@ export default function DashboardLayout({
         if(pathname.includes('results')) setProgress(100);
 
     }, [pathname])
+
+    React.useEffect(() => {
+        const handleContextmenu = (e: MouseEvent) => {
+            e.preventDefault();
+        };
+        document.addEventListener('contextmenu', handleContextmenu);
+
+        const handleFullscreenChange = () => {
+            setIsFullscreen(!!document.fullscreenElement);
+        };
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+        return () => {
+            document.removeEventListener('contextmenu', handleContextmenu);
+            document.removeEventListener('fullscreenchange', handleFullscreenChange);
+        };
+    }, []);
+
+    const toggleFullscreen = () => {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    };
 
 
     return (
@@ -102,9 +133,15 @@ export default function DashboardLayout({
                                     {pathname === '/dashboard/results' && 'My Results'}
                                 </h1>
                             </div>
-                            <div className="flex items-center gap-4 w-full max-w-sm">
-                                <Progress value={progress} className="w-full" />
-                                <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-4 w-full max-w-sm">
+                                    <Progress value={progress} className="w-full" />
+                                    <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
+                                </div>
+                                 <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
+                                    {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+                                    <span className="sr-only">Toggle Fullscreen</span>
+                                </Button>
                             </div>
                         </div>
                     </header>
