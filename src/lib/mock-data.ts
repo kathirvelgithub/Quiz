@@ -1,14 +1,93 @@
-export const aptitudeQuestions = Array.from({ length: 25 }, (_, i) => ({
-    id: i + 1,
-    question: `This is aptitude question number ${i + 1}. What is the correct option?`,
-    options: [
-        `Option A for question ${i + 1}`,
-        `Option B for question ${i + 1}`,
-        `Option C for question ${i + 1}`,
-        `Option D for question ${i + 1}`,
-    ],
-    answer: `Option B for question ${i + 1}`,
-}));
+export const aptitudeQuestions = [
+    {
+        id: 1,
+        question: "What is the output of: print(bool(\"False\"))",
+        options: [
+            "False",
+            "True",
+            "Error",
+            "None",
+        ],
+        answer: "True",
+    },
+    {
+        id: 2,
+        question: "What is the output of the following code?\n\ncount = 0\nfor i in range(3):\n    count += 1\nprint(count)",
+        options: [
+            "2",
+            "3",
+            "4",
+            "Error",
+        ],
+        answer: "3",
+    },
+    {
+        id: 3,
+        question: "What is the output of the following code?\n\nx = \"5\"\ny = 3\nprint(x * y)",
+        options: [
+            "8",
+            "15",
+            "555",
+            "Error",
+        ],
+        answer: "555",
+    },
+    {
+        id: 4,
+        question: "nums = [2, 2, 1] — Which number appears only once?",
+        options: [
+            "2",
+            "1",
+            "0",
+            "None",
+        ],
+        answer: "1",
+    },
+    {
+        id: 5,
+        question: "flag = \"False\"\nif flag:\n    print(\"Yes\")\n\nWhy does it print \"Yes\"?",
+        options: [
+            "String truthy",
+            "Syntax error",
+            "Comparison issue",
+            "Runtime bug",
+        ],
+        answer: "String truthy",
+    },
+    {
+        id: 6,
+        question: "What is the output of: print(type(10/3))",
+        options: [
+            "<class 'int'>",
+            "<class 'float'>",
+            "<class 'double'>",
+            "Error",
+        ],
+        answer: "<class 'float'>",
+    },
+    {
+        id: 7,
+        question: "What is the output of the following code?\n\na = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)",
+        options: [
+            "[1, 2, 3]",
+            "[4]",
+            "[1, 2, 3, 4]",
+            "Error",
+        ],
+        answer: "[1, 2, 3, 4]",
+    },
+    ...Array.from({ length: 18 }, (_, i) => ({
+        id: i + 8,
+        question: `This is aptitude question number ${i + 8}. What is the correct option?`,
+        options: [
+            `Option A for question ${i + 8}`,
+            `Option B for question ${i + 8}`,
+            `Option C for question ${i + 8}`,
+            `Option D for question ${i + 8}`,
+        ],
+        answer: `Option B for question ${i + 8}`,
+    }))
+];
 
 export const debuggingProblems = {
     2: { // Round 2
