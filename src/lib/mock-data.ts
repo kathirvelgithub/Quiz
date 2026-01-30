@@ -1,3 +1,4 @@
+
 export const aptitudeQuestions = [
     {
         id: 1,
@@ -76,16 +77,126 @@ export const aptitudeQuestions = [
         ],
         answer: "[1, 2, 3, 4]",
     },
-    ...Array.from({ length: 18 }, (_, i) => ({
-        id: i + 8,
-        question: `This is aptitude question number ${i + 8}. What is the correct option?`,
+    {
+        id: 8,
+        question: "nums=[0,1,0,3] — Move zeroes to the end of the array.",
         options: [
-            `Option A for question ${i + 8}`,
-            `Option B for question ${i + 8}`,
-            `Option C for question ${i + 8}`,
-            `Option D for question ${i + 8}`,
+            "[1,3,0,0]",
+            "[0,0,1,3]",
+            "[1,0,0,3]",
+            "[3,1,0,0]",
         ],
-        answer: `Option B for question ${i + 8}`,
+        answer: "[1,3,0,0]",
+    },
+    {
+        id: 9,
+        question: "nums=[1,1,1], k=2 — How many subarrays sum to 2?",
+        options: [
+            "1",
+            "2",
+            "3",
+            "0",
+        ],
+        answer: "2",
+    },
+    {
+        id: 10,
+        question: "s=\"abcabcbb\" — What is the length of the longest substring without repeating characters?",
+        options: [
+            "3",
+            "4",
+            "1",
+            "2",
+        ],
+        answer: "3",
+    },
+    {
+        id: 11,
+        question: "What is the output of this Java code?\n\nint x=10;\nSystem.out.println(x++);",
+        options: [
+            "9",
+            "10",
+            "11",
+            "Error",
+        ],
+        answer: "10",
+    },
+    {
+        id: 12,
+        question: "What does this Java code print?\n\nString a=\"Hi\";\nString b=new String(\"Hi\");\nSystem.out.print(a==b);",
+        options: [
+            "true",
+            "false",
+            "Error",
+            "None",
+        ],
+        answer: "false",
+    },
+    {
+        id: 13,
+        question: "What is the output of this Java code?\n\nfor(int i=1; i<=3; i++) System.out.print(i);",
+        options: [
+            "123",
+            "012",
+            "321",
+            "Error",
+        ],
+        answer: "123",
+    },
+    {
+        id: 14,
+        question: "What does this Java code snippet output?\n\nint power=0;\nif(power!=1) System.out.print(\"OFF\");",
+        options: [
+            "ON",
+            "OFF",
+            "Error",
+            "No output",
+        ],
+        answer: "OFF",
+    },
+    {
+        id: 15,
+        question: "What is the result of `int x=10/0;` in Java?",
+        options: [
+            "0",
+            "Infinity",
+            "An ArithmeticException is thrown",
+            "The code does not compile",
+        ],
+        answer: "An ArithmeticException is thrown",
+    },
+    {
+        id: 16,
+        question: "What is the time complexity of a binary search algorithm?",
+        options: [
+          "O(n)",
+          "O(log n)",
+          "O(n^2)",
+          "O(1)",
+        ],
+        answer: "O(log n)",
+    },
+    {
+        id: 17,
+        question: "Given nums = [2, 7, 11, 15] and target = 9, which two numbers sum to the target?",
+        options: [
+          "2, 7",
+          "2, 11",
+          "7, 15",
+          "2, 15",
+        ],
+        answer: "2, 7",
+    },
+    ...Array.from({ length: 8 }, (_, i) => ({
+        id: i + 18,
+        question: `This is aptitude question number ${i + 18}. What is the correct option?`,
+        options: [
+            `Option A for question ${i + 18}`,
+            `Option B for question ${i + 18}`,
+            `Option C for question ${i + 18}`,
+            `Option D for question ${i + 18}`,
+        ],
+        answer: `Option B for question ${i + 18}`,
     }))
 ];
 
