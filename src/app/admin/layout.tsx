@@ -2,12 +2,14 @@
 
 import React from 'react';
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bug, ChevronDown, FileText, Home, LogOut, Medal, Users } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { useAuth, useUser } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 export default function AdminLayout({
     children,
@@ -15,6 +17,16 @@ export default function AdminLayout({
     children: React.ReactNode;
 }) {
     const pathname = usePathname();
+    const router = useRouter();
+    const auth = useAuth();
+    const { user, isUserLoading } = useUser();
+
+    React.useEffect(() => {
+        if (!isUserLoading && !user) {
+            router.replace('/login');
+        }
+        // In a real app, you'd also check for admin role here.
+    }, [isUserLoading, user, router]);
 
     const getPageTitle = () => {
         if (pathname === '/admin') return 'Admin Dashboard';
@@ -22,6 +34,22 @@ export default function AdminLayout({
         if (pathname === '/admin/questions') return 'Questions';
         if (pathname === '/admin/submissions') return 'Submissions';
         return 'Admin';
+    }
+
+    const handleLogout = async () => {
+        await signOut(auth);
+        router.push('/login');
+    };
+
+     if (isUserLoading) {
+        return (
+             <div className="flex h-screen w-full items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <Bug className="h-12 w-12 animate-spin text-primary" />
+                    <p className="text-muted-foreground">Loading Admin Portal...</p>
+                </div>
+            </div>
+        )
     }
 
     return (
@@ -63,17 +91,17 @@ export default function AdminLayout({
                             <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" className="w-full justify-start gap-2 px-2">
                                      <Avatar className="h-8 w-8">
-                                        <AvatarFallback>A</AvatarFallback>
+                                        <AvatarFallback>{user?.email?.charAt(0).toUpperCase() || 'A'}</AvatarFallback>
                                     </Avatar>
                                     <div className="text-left">
-                                        <p className="text-sm font-medium">Admin User</p>
-                                        <p className="text-xs text-muted-foreground">admin@debugmaster.com</p>
+                                        <p className="text-sm font-medium truncate">{user?.displayName || 'Admin User'}</p>
+                                        <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                                     </div>
                                     <ChevronDown className="ml-auto size-4" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-56 mb-2">
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleLogout}>
                                     <LogOut className="mr-2 h-4 w-4" />
                                     <span>Log out</span>
                                 </DropdownMenuItem>

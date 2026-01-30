@@ -9,6 +9,10 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth, useUser } from "@/firebase"
+import { useRouter } from "next/navigation"
+import React from "react"
+import { signInWithEmailAndPassword } from "firebase/auth"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -17,6 +21,10 @@ const formSchema = z.object({
 
 export default function LoginPage() {
     const { toast } = useToast();
+    const auth = useAuth();
+    const router = useRouter();
+    const { user, isUserLoading } = useUser();
+
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -25,14 +33,29 @@ export default function LoginPage() {
         },
     })
 
-    function onSubmit(values: z.infer<typeof formSchema>) {
-        console.log(values)
-        toast({
-            title: "Login Attempted",
-            description: "In a real app, you would be redirected.",
-        });
-        // In a real app, you would handle authentication here.
-        // For now, we just log the values.
+    React.useEffect(() => {
+        // Redirect if user is already logged in
+        if (!isUserLoading && user) {
+            router.replace('/dashboard');
+        }
+    }, [user, isUserLoading, router]);
+
+    async function onSubmit(values: z.infer<typeof formSchema>) {
+        try {
+            await signInWithEmailAndPassword(auth, values.email, values.password);
+            toast({
+                title: "Login Successful",
+                description: "Redirecting to your dashboard...",
+            });
+            router.push('/dashboard');
+        } catch (error: any) {
+            console.error("Login failed:", error);
+            toast({
+                title: "Login Failed",
+                description: error.message || "An unexpected error occurred.",
+                variant: "destructive",
+            });
+        }
     }
 
     return (
@@ -71,8 +94,8 @@ export default function LoginPage() {
                                     </FormItem>
                                 )}
                             />
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
-                                Login
+                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={form.formState.isSubmitting}>
+                                {form.formState.isSubmitting ? "Logging in..." : "Login"}
                             </Button>
                         </form>
                     </Form>

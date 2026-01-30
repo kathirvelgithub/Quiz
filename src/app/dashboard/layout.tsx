@@ -2,20 +2,16 @@
 
 import React from 'react';
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bug, CheckCircle, ChevronDown, GanttChartSquare, Home, LogOut, Trophy, Maximize, Minimize } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Progress } from '@/components/ui/progress';
-
-const roundLinks = [
-    { href: "/dashboard/round/1", label: "Round 1: Aptitude" },
-    { href: "/dashboard/round/2", label: "Round 2: Debugging" },
-    { href: "/dashboard/round/3", label: "Round 3: Logic" },
-];
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
 
 export default function DashboardLayout({
     children,
@@ -23,11 +19,26 @@ export default function DashboardLayout({
     children: React.ReactNode;
 }) {
     const pathname = usePathname();
-    const avatar = PlaceHolderImages.find(p => p.id === 'avatar-1');
+    const router = useRouter();
+    const auth = useAuth();
+    const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
+
+    const participantRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'participants', user.uid);
+    }, [firestore, user]);
+    const { data: participant, isLoading: isParticipantLoading } = useDoc<{name: string}>(participantRef);
 
     // Mock progress
     const [progress, setProgress] = React.useState(0);
     const [isFullscreen, setIsFullscreen] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!isUserLoading && !user) {
+            router.replace('/login');
+        }
+    }, [isUserLoading, user, router]);
     
     React.useEffect(() => {
         if(pathname.includes('round/1')) setProgress(0);
@@ -66,6 +77,21 @@ export default function DashboardLayout({
         }
     };
 
+    const handleLogout = async () => {
+        await signOut(auth);
+        router.push('/login');
+    };
+
+    if (isUserLoading || (user && isParticipantLoading)) {
+        return (
+             <div className="flex h-screen w-full items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <Bug className="h-12 w-12 animate-spin text-primary" />
+                    <p className="text-muted-foreground">Loading Dashboard...</p>
+                </div>
+            </div>
+        )
+    }
 
     return (
         <SidebarProvider>
@@ -101,12 +127,11 @@ export default function DashboardLayout({
                             <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" className="w-full justify-start gap-2 px-2">
                                      <Avatar className="h-8 w-8">
-                                        {avatar && <AvatarImage src={avatar.imageUrl} alt="User Avatar" />}
-                                        <AvatarFallback>JD</AvatarFallback>
+                                        <AvatarFallback>{participant?.name?.charAt(0) || user?.email?.charAt(0)?.toUpperCase()}</AvatarFallback>
                                     </Avatar>
                                     <div className="text-left">
-                                        <p className="text-sm font-medium">John Doe</p>
-                                        <p className="text-xs text-muted-foreground">john.doe@email.com</p>
+                                        <p className="text-sm font-medium truncate">{participant?.name || 'User'}</p>
+                                        <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                                     </div>
                                     <ChevronDown className="ml-auto size-4" />
                                 </Button>
@@ -114,7 +139,7 @@ export default function DashboardLayout({
                             <DropdownMenuContent className="w-56 mb-2">
                                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleLogout}>
                                     <LogOut className="mr-2 h-4 w-4" />
                                     <span>Log out</span>
                                 </DropdownMenuItem>

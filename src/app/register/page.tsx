@@ -9,6 +9,12 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
+import { useRouter } from "next/navigation"
+import { useAuth, useFirestore, setDocumentNonBlocking, useUser } from "@/firebase"
+import { createUserWithEmailAndPassword } from "firebase/auth"
+import { doc } from "firebase/firestore"
+import React from "react"
+
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -21,6 +27,11 @@ const formSchema = z.object({
 
 export default function RegisterPage() {
     const { toast } = useToast();
+    const router = useRouter();
+    const auth = useAuth();
+    const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
+
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -33,14 +44,50 @@ export default function RegisterPage() {
         },
     })
 
-    function onSubmit(values: z.infer<typeof formSchema>) {
-        console.log(values)
-        toast({
-            title: "Registration Successful!",
-            description: "You can now log in with your credentials.",
-        });
-        // In a real app, you would handle user creation here.
-        // For now, we just log the values.
+    React.useEffect(() => {
+        // Redirect if user is already logged in
+        if (!isUserLoading && user) {
+            router.replace('/dashboard');
+        }
+    }, [user, isUserLoading, router]);
+
+    async function onSubmit(values: z.infer<typeof formSchema>) {
+        try {
+            // 1. Create user in Firebase Auth
+            const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+            const user = userCredential.user;
+
+            // 2. Create participant document in Firestore
+            const participantData = {
+                id: user.uid,
+                name: values.name,
+                email: values.email,
+                college: values.college,
+                department: values.department,
+                phone: values.phone,
+            };
+
+            const participantRef = doc(firestore, "participants", user.uid);
+            
+            // Using setDocumentNonBlocking as per guidance to handle potential permission errors centrally
+            setDocumentNonBlocking(participantRef, participantData, { merge: false });
+
+            toast({
+                title: "Registration Successful!",
+                description: "Redirecting to your dashboard...",
+            });
+
+            // 3. Redirect to dashboard
+            router.push("/dashboard");
+
+        } catch (error: any) {
+             console.error("Registration failed:", error);
+            toast({
+                title: "Registration Failed",
+                description: error.message || "An unexpected error occurred.",
+                variant: "destructive",
+            });
+        }
     }
 
     return (
@@ -131,8 +178,8 @@ export default function RegisterPage() {
                                     </FormItem>
                                 )}
                             />
-                            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                                Create Account
+                            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={form.formState.isSubmitting}>
+                                {form.formState.isSubmitting ? "Creating Account..." : "Create Account"}
                             </Button>
                         </form>
                     </Form>
