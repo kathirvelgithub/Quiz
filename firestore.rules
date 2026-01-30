@@ -1,0 +1,188 @@
+/**
+ * This ruleset defines the security model for the "Debug Master" hackathon application.
+ *
+ * Core Philosophy:
+ * The security model is a hybrid, enforcing two primary access patterns:
+ * 1. Strict User Ownership: All data related to a participant (their profile, answers, submissions, and results)
+ *    is private. A participant can only access their own data.
+ * 2. Role-Based Access Control (RBAC): A global 'admin' role is used to manage application-wide data, such as
+ *    hackathon rounds and questions. Admins also have override access to view participant data for moderation
+ *    and scoring purposes.
+ *
+ * Data Structure:
+ * The data is organized into three main areas:
+ * - /participants/{participantId}/...: A private data tree for each user, containing their personal information and activity.
+ * - /rounds/{roundId}/...: A global collection for hackathon content, which is publicly readable by participants
+ *   but only manageable by admins.
+ * - /roles_admin/{uid}: A flat collection where the existence of a document signifies that the user is an admin.
+ *
+ * Key Security Decisions:
+ * - Admin Access: A user is considered an admin if a document with their UID exists in the /roles_admin collection.
+ *   This check is performed using an `exists()` call, which is a necessary and efficient way to implement global roles.
+ * - Participant Data Privacy: All collections under /participants/{participantId} are strictly controlled, ensuring
+ *   a user cannot read, write, or list another user's private data.
+ * - Public Read, Admin Write: Core hackathon content like rounds and questions are readable by any signed-in participant
+ *   to allow them to compete, but all write operations are restricted to admins to maintain data integrity.
+ * - No User Listing: It is not possible for any client to list all participants in the hackathon.
+ *
+ * Denormalization for Authorization:
+ * To ensure fast and simple rules, authorization data is denormalized. The `participantId` is stored directly on
+ * `Answer`, `Submission`, and `Result` documents. This avoids costly `get()` calls to parent documents and allows rules
+ * to make authorization decisions based on the document's own data.
+ *
+ * Structural Segregation:
+ * Participant-specific data (private) and global hackathon data (public-read) are stored in separate top-level
+ * collections (`/participants` and `/rounds`). This segregation simplifies rules and makes list operations inherently
+ * more secure and performant.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------
+    // Helper Functions
+    // --------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user is the owner of a document,
+     * based on a provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the currently authenticated user has an admin role.
+     * Admin status is determined by the existence of a document in the roles_admin collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Verifies that a document already exists.
+     * Crucial for secure update and delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    // --------------------------------
+    // Participant Data Rules
+    // --------------------------------
+
+    /**
+     * @description Controls access to a participant's own profile document.
+     * @path /participants/{participantId}
+     * @allow (create) A new user creating their own participant document: `request.auth.uid == participantId`.
+     * @deny (update) A user trying to update another participant's document: `request.auth.uid != participantId`.
+     * @principle Enforces self-creation and strict ownership of a user's root document.
+     */
+    match /participants/{participantId} {
+      allow get: if isOwner(participantId) || isAdmin();
+      allow list: if false; // Disallow listing all participants for privacy.
+      allow create: if isOwner(participantId) && request.resource.data.id == participantId;
+      allow update: if (isOwner(participantId) || isAdmin()) && isExistingDoc() && request.resource.data.id == resource.data.id;
+      allow delete: if (isOwner(participantId) || isAdmin()) && isExistingDoc();
+    }
+
+    /**
+     * @description Secures a participant's answers to questions.
+     * @path /participants/{participantId}/answers/{answerId}
+     * @allow (create) A participant submitting their own answer: `isOwner(participantId)`.
+     * @deny (get) A participant trying to read another user's answer: `request.auth.uid != participantId`.
+     * @principle Restricts access to a user's own data tree, with admin override for moderation.
+     */
+    match /participants/{participantId}/answers/{answerId} {
+      allow get: if isOwner(participantId) || isAdmin();
+      allow list: if isOwner(participantId) || isAdmin();
+      allow create: if isOwner(participantId) && request.resource.data.participantId == participantId;
+      allow update: if (isOwner(participantId) || isAdmin()) && isExistingDoc() && request.resource.data.participantId == resource.data.participantId;
+      allow delete: if (isOwner(participantId) || isAdmin()) && isExistingDoc();
+    }
+
+    /**
+     * @description Secures a participant's round submissions.
+     * @path /participants/{participantId}/submissions/{submissionId}
+     * @allow (list) A participant listing their own submissions: `isOwner(participantId)`.
+     * @deny (get) A participant trying to read another user's submission: `request.auth.uid != participantId`.
+     * @principle Restricts access to a user's own data tree, with admin override for moderation.
+     */
+    match /participants/{participantId}/submissions/{submissionId} {
+      allow get: if isOwner(participantId) || isAdmin();
+      allow list: if isOwner(participantId) || isAdmin();
+      allow create: if isOwner(participantId) && request.resource.data.participantId == participantId;
+      allow update: if (isOwner(participantId) || isAdmin()) && isExistingDoc() && request.resource.data.participantId == resource.data.participantId;
+      allow delete: if (isOwner(participantId) || isAdmin()) && isExistingDoc();
+    }
+
+    /**
+     * @description Secures a participant's final results.
+     * @path /participants/{participantId}/results/{resultId}
+     * @allow (get) An admin viewing a participant's results: `isAdmin()`.
+     * @deny (create) A participant trying to create their own result document. Only admins can create results.
+     * @principle Restricts read access to the owner and admins. Restricts write access to admins only.
+     */
+    match /participants/{participantId}/results/{resultId} {
+      allow get: if isOwner(participantId) || isAdmin();
+      allow list: if isOwner(participantId) || isAdmin();
+      allow create: if isAdmin() && request.resource.data.participantId == participantId;
+      allow update: if isAdmin() && isExistingDoc() && request.resource.data.participantId == resource.data.participantId;
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    // --------------------------------
+    // Global Data Rules
+    // --------------------------------
+
+    /**
+     * @description Manages access to hackathon rounds. Readable by any signed-in user, writable only by admins.
+     * @path /rounds/{roundId}
+     * @allow (get) Any authenticated user reading round details.
+     * @deny (create) A non-admin user trying to create a new round: `!isAdmin()`.
+     * @principle Implements a "Public Read with Admin-Only Writes" pattern for global content.
+     */
+    match /rounds/{roundId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Manages access to questions within a round. Readable by any signed-in user, writable only by admins.
+     * @path /rounds/{roundId}/questions/{questionId}
+     * @allow (list) Any authenticated user listing questions for a round.
+     * @deny (update) A non-admin user trying to change a question: `!isAdmin()`.
+     * @principle Implements "Public Read with Admin-Only Writes" and validates relational integrity.
+     */
+    match /rounds/{roundId}/questions/{questionId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && request.resource.data.roundId == roundId;
+      allow update: if isAdmin() && isExistingDoc() && request.resource.data.roundId == resource.data.roundId;
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    // --------------------------------
+    // Admin Role Management
+    // --------------------------------
+
+    /**
+     * @description Controls who can be an admin. Only existing admins can grant or revoke admin status.
+     * @path /roles_admin/{uid}
+     * @allow (create) An admin making another user an admin.
+     * @deny (create) A regular user trying to make themselves an admin.
+     * @principle Secures the RBAC system itself, ensuring only authorized users can modify roles.
+     */
+    match /roles_admin/{uid} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
