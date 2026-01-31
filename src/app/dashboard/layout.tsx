@@ -96,7 +96,7 @@ export default function DashboardLayout({
     return (
         <SidebarProvider>
             <div className="flex min-h-screen">
-                <Sidebar>
+                <Sidebar collapsible="icon">
                     <SidebarHeader>
                         <Link href="/" className="flex items-center gap-2">
                            <Bug className="size-6 text-primary" />
