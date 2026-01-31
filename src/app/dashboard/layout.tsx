@@ -98,7 +98,7 @@ export default function DashboardLayout({
             <div className="flex min-h-screen">
                 <Sidebar collapsible="icon">
                     <SidebarHeader>
-                        <Link href="/" className="flex items-center gap-2">
+                        <Link href="/dashboard" className="flex items-center gap-2">
                            <Bug className="size-6 text-primary" />
                            <span className="font-headline font-semibold text-lg">Debug Master</span>
                         </Link>
