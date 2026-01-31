@@ -112,7 +112,7 @@ export default function AdminLayout({
                 <div className="flex-1 flex flex-col">
                     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-sm">
                         <div className="container mx-auto px-4 sm:px-8 flex h-16 items-center">
-                            <SidebarTrigger className="md:hidden mr-4" />
+                            <SidebarTrigger className="mr-4" />
                             <h1 className="font-headline text-xl font-semibold">
                                 {getPageTitle()}
                             </h1>
