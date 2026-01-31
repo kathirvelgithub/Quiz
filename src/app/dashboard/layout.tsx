@@ -152,7 +152,7 @@ export default function DashboardLayout({
                         <div className="container mx-auto px-4 sm:px-8 flex h-16 items-center justify-between">
                             <div className="flex items-center gap-4">
                                <SidebarTrigger className="md:hidden" />
-                               <h1 className="font-headline text-xl font-semibold hidden sm:block">
+                               <h1 className="font-headline text-xl font-semibold">
                                     {pathname === '/dashboard' && 'Dashboard'}
                                     {pathname.startsWith('/dashboard/round') && 'Hackathon Rounds'}
                                     {pathname === '/dashboard/results' && 'My Results'}
