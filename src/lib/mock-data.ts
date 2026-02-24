@@ -187,82 +187,431 @@ export const aptitudeQuestions = [
         ],
         answer: "2, 7",
     },
-    ...Array.from({ length: 8 }, (_, i) => ({
-        id: i + 18,
-        question: `This is aptitude question number ${i + 18}. What is the correct option?`,
+    {
+        id: 18,
+        question: "What is the output of the following Python code?\n\ndef foo(x, lst=[]):\n    lst.append(x)\n    return lst\n\nprint(foo(1))\nprint(foo(2))",
         options: [
-            `Option A for question ${i + 18}`,
-            `Option B for question ${i + 18}`,
-            `Option C for question ${i + 18}`,
-            `Option D for question ${i + 18}`,
+            "[1] [2]",
+            "[1] [1, 2]",
+            "[1, 2] [1, 2]",
+            "Error",
         ],
-        answer: `Option B for question ${i + 18}`,
-    }))
+        answer: "[1] [1, 2]",
+    },
+    {
+        id: 19,
+        question: "Which data structure uses FIFO (First In, First Out) ordering?",
+        options: [
+            "Stack",
+            "Queue",
+            "Binary Tree",
+            "Hash Map",
+        ],
+        answer: "Queue",
+    },
+    {
+        id: 20,
+        question: "What is the output of this Java code?\n\nint[] arr = {1, 2, 3};\nSystem.out.println(arr.length);",
+        options: [
+            "2",
+            "3",
+            "4",
+            "Error",
+        ],
+        answer: "3",
+    },
+    {
+        id: 21,
+        question: "What does the `finally` block do in Java exception handling?",
+        options: [
+            "Executes only when an exception occurs",
+            "Executes only when no exception occurs",
+            "Always executes whether or not an exception occurs",
+            "Prevents the exception from being thrown",
+        ],
+        answer: "Always executes whether or not an exception occurs",
+    },
+    {
+        id: 22,
+        question: "What is the output of: print([i**2 for i in range(4)])",
+        options: [
+            "[1, 4, 9, 16]",
+            "[0, 1, 4, 9]",
+            "[0, 2, 4, 6]",
+            "Error",
+        ],
+        answer: "[0, 1, 4, 9]",
+    },
+    {
+        id: 23,
+        question: "What is the space complexity of a recursive Fibonacci function without memoization?",
+        options: [
+            "O(1)",
+            "O(n)",
+            "O(n^2)",
+            "O(2^n)",
+        ],
+        answer: "O(n)",
+    },
+    {
+        id: 24,
+        question: "What is the output of the following code?\n\nx = {1, 2, 3}\ny = {2, 3, 4}\nprint(x & y)",
+        options: [
+            "{1, 2, 3, 4}",
+            "{2, 3}",
+            "{1, 4}",
+            "Error",
+        ],
+        answer: "{2, 3}",
+    },
+    {
+        id: 25,
+        question: "In Java, which keyword is used to prevent a class from being inherited?",
+        options: [
+            "static",
+            "abstract",
+            "final",
+            "private",
+        ],
+        answer: "final",
+    }
 ];
 
-export const debuggingProblems = {
-    2: { // Round 2
-        python: {
-            title: "Python - List Modification Bug",
-            language: "python",
-            code: `def add_item(my_list=[]):
-    my_list.append("item")
-    return my_list
+export type DebugLanguage = 'python' | 'java' | 'c' | 'cpp';
 
-list1 = add_item()
-print(list1)
-list2 = add_item()
-print(list2) # Unexpected output?`,
-            description: "The function `add_item` is expected to return a list with a single 'item'. However, subsequent calls produce unexpected results. Find and fix the bug."
-        },
-        java: {
-            title: "Java - String Comparison Bug",
-            language: "java",
-            code: `public class StringComparison {
-    public static void main(String[] args) {
-        String str1 = new String("hello");
-        String str2 = new String("hello");
-
-        if (str1 == str2) {
-            System.out.println("Strings are equal");
-        } else {
-            System.out.println("Strings are not equal");
-        }
-    }
-}`,
-            description: "This code always prints 'Strings are not equal' even though the strings have the same value. Explain why and correct the code to properly compare the strings."
-        }
-    },
-    3: { // Round 3
-        python: {
-            title: "Python - Logic Error in Factorial",
-            language: "python",
-            code: `def factorial(n):
-    if n == 0:
-        return 0 # Logical error here
-    else:
-        return n * factorial(n-1)`,
-            description: "The factorial of 0 is 1, but this function returns 0. It also fails for other numbers. Identify the logical error and correct the implementation."
-        },
-        java: {
-            title: "Java - Infinite Loop in Binary Search",
-            language: "java",
-            code: `class BinarySearch {
-    int binarySearch(int arr[], int l, int r, int x) {
-        if (r >= l) {
-            int mid = l + (r - l) / 2;
-            if (arr[mid] == x) return mid;
-            if (arr[mid] > x) return binarySearch(arr, l, mid - 1, x);
-            // This might cause an infinite loop
-            return binarySearch(arr, mid, r, x);
-        }
-        return -1;
-    }
-}`,
-            description: "This binary search implementation can enter an infinite loop under certain conditions. Identify the flawed logic in the recursive call and fix it."
-        }
-    }
+export type DebuggingProblem = {
+    id: number;
+    title: string;
+    description: string;
+    code: Record<DebugLanguage, string>;
 };
+
+export const debugLanguages: { value: DebugLanguage; label: string }[] = [
+    { value: "python", label: "Python" },
+    { value: "java", label: "Java" },
+    { value: "c", label: "C" },
+    { value: "cpp", label: "C++" },
+];
+
+export const debuggingProblems: DebuggingProblem[] = [
+    {
+        id: 1,
+        title: "Swap Two Numbers",
+        description: "The code tries to swap the values of two variables but produces incorrect output. Find and fix the bug.",
+        code: {
+            python: `a = 5
+b = 10
+b = a
+a = b
+print("a =", a, "b =", b)`,
+            java: `public class Swap {
+    public static void main(String[] args) {
+        int a = 5, b = 10;
+        b = a;
+        a = b;
+        System.out.println("a = " + a + " b = " + b);
+    }
+}`,
+            c: `#include <stdio.h>
+int main() {
+    int a = 5, b = 10;
+    b = a;
+    a = b;
+    printf("a = %d b = %d\\n", a, b);
+    return 0;
+}`,
+            cpp: `#include <iostream>
+using namespace std;
+int main() {
+    int a = 5, b = 10;
+    b = a;
+    a = b;
+    cout << "a = " << a << " b = " << b << endl;
+    return 0;
+}`,
+        },
+    },
+    {
+        id: 2,
+        title: "Sum of Array Elements",
+        description: "The code is supposed to compute the sum of all elements in the array, but it returns the wrong result. Find and fix the bug.",
+        code: {
+            python: `nums = [1, 2, 3, 4, 5]
+total = 0
+for i in range(1, len(nums)):
+    total += nums[i]
+print("Sum:", total)`,
+            java: `public class ArraySum {
+    public static void main(String[] args) {
+        int[] nums = {1, 2, 3, 4, 5};
+        int total = 0;
+        for (int i = 1; i < nums.length; i++) {
+            total += nums[i];
+        }
+        System.out.println("Sum: " + total);
+    }
+}`,
+            c: `#include <stdio.h>
+int main() {
+    int nums[] = {1, 2, 3, 4, 5};
+    int total = 0;
+    for (int i = 1; i < 5; i++) {
+        total += nums[i];
+    }
+    printf("Sum: %d\\n", total);
+    return 0;
+}`,
+            cpp: `#include <iostream>
+using namespace std;
+int main() {
+    int nums[] = {1, 2, 3, 4, 5};
+    int total = 0;
+    for (int i = 1; i < 5; i++) {
+        total += nums[i];
+    }
+    cout << "Sum: " << total << endl;
+    return 0;
+}`,
+        },
+    },
+    {
+        id: 3,
+        title: "Find Maximum in Array",
+        description: "The code is supposed to find the maximum value in the array, but it produces incorrect output. Find and fix the bug.",
+        code: {
+            python: `nums = [3, 7, 2, 9, 4]
+max_val = 0
+for n in nums:
+    if n > max_val:
+        n = max_val
+print("Max:", max_val)`,
+            java: `public class FindMax {
+    public static void main(String[] args) {
+        int[] nums = {3, 7, 2, 9, 4};
+        int maxVal = 0;
+        for (int n : nums) {
+            if (n > maxVal) {
+                n = maxVal;
+            }
+        }
+        System.out.println("Max: " + maxVal);
+    }
+}`,
+            c: `#include <stdio.h>
+int main() {
+    int nums[] = {3, 7, 2, 9, 4};
+    int maxVal = 0;
+    for (int i = 0; i < 5; i++) {
+        if (nums[i] > maxVal) {
+            nums[i] = maxVal;
+        }
+    }
+    printf("Max: %d\\n", maxVal);
+    return 0;
+}`,
+            cpp: `#include <iostream>
+using namespace std;
+int main() {
+    int nums[] = {3, 7, 2, 9, 4};
+    int maxVal = 0;
+    for (int i = 0; i < 5; i++) {
+        if (nums[i] > maxVal) {
+            nums[i] = maxVal;
+        }
+    }
+    cout << "Max: " << maxVal << endl;
+    return 0;
+}`,
+        },
+    },
+    {
+        id: 4,
+        title: "Reverse a String",
+        description: "The code is supposed to reverse a string but outputs it unchanged. Find and fix the bug.",
+        code: {
+            python: `text = "hello"
+reversed_text = ""
+for i in range(len(text)):
+    reversed_text += text[i]
+print("Reversed:", reversed_text)`,
+            java: `public class ReverseString {
+    public static void main(String[] args) {
+        String text = "hello";
+        String reversed = "";
+        for (int i = 0; i < text.length(); i++) {
+            reversed += text.charAt(i);
+        }
+        System.out.println("Reversed: " + reversed);
+    }
+}`,
+            c: `#include <stdio.h>
+#include <string.h>
+int main() {
+    char text[] = "hello";
+    int len = strlen(text);
+    char reversed[6];
+    for (int i = 0; i < len; i++) {
+        reversed[i] = text[i];
+    }
+    reversed[len] = '\\0';
+    printf("Reversed: %s\\n", reversed);
+    return 0;
+}`,
+            cpp: `#include <iostream>
+#include <string>
+using namespace std;
+int main() {
+    string text = "hello";
+    string reversed = "";
+    for (int i = 0; i < (int)text.length(); i++) {
+        reversed += text[i];
+    }
+    cout << "Reversed: " << reversed << endl;
+    return 0;
+}`,
+        },
+    },
+];
+
+export type LeetcodeProblem = {
+    id: number;
+    title: string;
+    difficulty: 'Easy' | 'Medium' | 'Hard';
+    description: string;
+    examples: { input: string; output: string; explanation?: string }[];
+    constraints: string[];
+    starterCode: Record<DebugLanguage, string>;
+};
+
+export const leetcodeProblems: LeetcodeProblem[] = [
+    {
+        id: 1,
+        title: "Two Sum",
+        difficulty: "Easy",
+        description: "Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\nYou can return the answer in any order.",
+        examples: [
+            { input: "nums = [2,7,11,15], target = 9", output: "[0,1]", explanation: "Because nums[0] + nums[1] == 9, we return [0, 1]." },
+            { input: "nums = [3,2,4], target = 6", output: "[1,2]" },
+            { input: "nums = [3,3], target = 6", output: "[0,1]" },
+        ],
+        constraints: [
+            "2 <= nums.length <= 10⁴",
+            "-10⁹ <= nums[i] <= 10⁹",
+            "-10⁹ <= target <= 10⁹",
+            "Only one valid answer exists.",
+        ],
+        starterCode: {
+            python: `class Solution:
+    def twoSum(self, nums: list[int], target: int) -> list[int]:
+        # Write your solution here
+        pass`,
+            java: `class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        // Write your solution here
+        return new int[]{};
+    }
+}`,
+            c: `#include <stdlib.h>
+int* twoSum(int* nums, int numsSize, int target, int* returnSize) {
+    // Write your solution here
+    *returnSize = 2;
+    int* result = (int*)malloc(2 * sizeof(int));
+    return result;
+}`,
+            cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        // Write your solution here
+        return {};
+    }
+};`,
+        },
+    },
+    {
+        id: 2,
+        title: "Valid Parentheses",
+        difficulty: "Easy",
+        description: "Given a string `s` containing just the characters `'('`, `')'`, `'{'`, `'}'`, `'['` and `']'`, determine if the input string is valid.\n\nAn input string is valid if:\n1. Open brackets must be closed by the same type of brackets.\n2. Open brackets must be closed in the correct order.\n3. Every close bracket has a corresponding open bracket of the same type.",
+        examples: [
+            { input: 's = "()"', output: "true" },
+            { input: 's = "()[]{}"', output: "true" },
+            { input: 's = "(]"', output: "false" },
+        ],
+        constraints: [
+            "1 <= s.length <= 10⁴",
+            "s consists of parentheses only '()[]{}'.",
+        ],
+        starterCode: {
+            python: `class Solution:
+    def isValid(self, s: str) -> bool:
+        # Write your solution here
+        pass`,
+            java: `class Solution {
+    public boolean isValid(String s) {
+        // Write your solution here
+        return false;
+    }
+}`,
+            c: `#include <stdbool.h>
+#include <string.h>
+bool isValid(char* s) {
+    // Write your solution here
+    return false;
+}`,
+            cpp: `#include <string>
+using namespace std;
+
+class Solution {
+public:
+    bool isValid(string s) {
+        // Write your solution here
+        return false;
+    }
+};`,
+        },
+    },
+    {
+        id: 3,
+        title: "Palindrome Number",
+        difficulty: "Easy",
+        description: "Given an integer `x`, return `true` if `x` is a palindrome, and `false` otherwise.\n\nAn integer is a palindrome when it reads the same forward and backward.\n\nFor example, `121` is a palindrome while `123` is not.",
+        examples: [
+            { input: "x = 121", output: "true", explanation: "121 reads as 121 from left to right and from right to left." },
+            { input: "x = -121", output: "false", explanation: "From left to right, it reads -121. From right to left it becomes 121-. Therefore it is not a palindrome." },
+            { input: "x = 10", output: "false", explanation: "Reads 01 from right to left. Therefore it is not a palindrome." },
+        ],
+        constraints: [
+            "-2³¹ <= x <= 2³¹ - 1",
+        ],
+        starterCode: {
+            python: `class Solution:
+    def isPalindrome(self, x: int) -> bool:
+        # Write your solution here
+        pass`,
+            java: `class Solution {
+    public boolean isPalindrome(int x) {
+        // Write your solution here
+        return false;
+    }
+}`,
+            c: `#include <stdbool.h>
+bool isPalindrome(int x) {
+    // Write your solution here
+    return false;
+}`,
+            cpp: `class Solution {
+public:
+    bool isPalindrome(int x) {
+        // Write your solution here
+        return false;
+    }
+};`,
+        },
+    },
+];
 
 export const participants = [
     { id: 1, name: 'Alice Johnson', college: 'Tech University', department: 'Engineering', email: 'alice@example.com', marks: 85, rank: 2 },
@@ -278,6 +627,6 @@ export const userResults = {
     roundWise: [
         { round: 'Aptitude', marks: 22, total: 25 },
         { round: 'Debugging', marks: 35, total: 40 },
-        { round: 'Logic Debugging', marks: 35, total: 35 },
+        { round: 'Problem Solving', marks: 35, total: 35 },
     ]
 }

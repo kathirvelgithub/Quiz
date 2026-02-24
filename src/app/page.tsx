@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Bug, Lightbulb } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Bug, Code2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -17,9 +17,9 @@ const rounds = [
     icon: <Bug className="size-8 text-primary" />,
   },
   {
-    title: 'Round 3: Logic Debugging',
-    description: 'Tackle complex algorithmic problems with flawed logic. The ultimate challenge for deep thinkers.',
-    icon: <Lightbulb className="size-8 text-primary" />,
+    title: 'Round 3: Problem Solving',
+    description: 'Solve LeetCode-style algorithmic problems in Python or Java. The ultimate test of your coding ability.',
+    icon: <Code2 className="size-8 text-primary" />,
   },
 ];
 

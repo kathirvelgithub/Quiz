@@ -8,10 +8,15 @@ import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, S
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Progress } from '@/components/ui/progress';
 import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, serverTimestamp } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
+import CountdownTimer from '@/components/dashboard/countdown-timer';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useToast } from '@/hooks/use-toast';
+import { aptitudeQuestions, debuggingProblems, leetcodeProblems } from '@/lib/mock-data';
+
+const HACKATHON_DURATION = 3 * 60 * 60; // 3 hours in seconds
 
 export default function DashboardLayout({
     children,
@@ -23,6 +28,7 @@ export default function DashboardLayout({
     const auth = useAuth();
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
+    const { toast } = useToast();
 
     const participantRef = useMemoFirebase(() => {
         if (!user) return null;
@@ -30,8 +36,14 @@ export default function DashboardLayout({
     }, [firestore, user]);
     const { data: participant, isLoading: isParticipantLoading } = useDoc<{name: string}>(participantRef);
 
-    // Mock progress
-    const [progress, setProgress] = React.useState(0);
+    // Check existing submissions to know what to auto-submit
+    const r1Ref = useMemoFirebase(() => user ? doc(firestore, "participants", user.uid, "answers", "round1") : null, [firestore, user]);
+    const r2Ref = useMemoFirebase(() => user ? doc(firestore, "participants", user.uid, "submissions", "round2") : null, [firestore, user]);
+    const r3Ref = useMemoFirebase(() => user ? doc(firestore, "participants", user.uid, "submissions", "round3") : null, [firestore, user]);
+    const { data: r1Data } = useDoc(r1Ref);
+    const { data: r2Data } = useDoc(r2Ref);
+    const { data: r3Data } = useDoc(r3Ref);
+
     const [isFullscreen, setIsFullscreen] = React.useState(false);
 
     React.useEffect(() => {
@@ -39,14 +51,6 @@ export default function DashboardLayout({
             router.replace('/login');
         }
     }, [isUserLoading, user, router]);
-    
-    React.useEffect(() => {
-        if(pathname.includes('round/1')) setProgress(0);
-        if(pathname.includes('round/2')) setProgress(33);
-        if(pathname.includes('round/3')) setProgress(66);
-        if(pathname.includes('results')) setProgress(100);
-
-    }, [pathname])
 
     React.useEffect(() => {
         const handleContextmenu = (e: MouseEvent) => {
@@ -81,6 +85,76 @@ export default function DashboardLayout({
         await signOut(auth);
         router.push('/login');
     };
+
+    // Auto-submit all unsubmitted rounds when time is up
+    const handleTimeUp = React.useCallback(() => {
+        if (!user) return;
+
+        let autoSubmitted = 0;
+
+        // Auto-submit Round 1 if not already submitted
+        if (!r1Data) {
+            const ref = doc(firestore, "participants", user.uid, "answers", "round1");
+            setDocumentNonBlocking(ref, {
+                participantId: user.uid,
+                roundId: 1,
+                answers: {},
+                totalQuestions: aptitudeQuestions.length,
+                answeredCount: 0,
+                submittedAt: serverTimestamp(),
+                autoSubmitted: true,
+            }, { merge: false });
+            autoSubmitted++;
+        }
+
+        // Auto-submit Round 2 if not already submitted
+        if (!r2Data) {
+            const ref = doc(firestore, "participants", user.uid, "submissions", "round2");
+            const solutions: Record<string, { title: string; code: string; language: string }> = {};
+            debuggingProblems.forEach((p) => {
+                solutions[`problem${p.id}`] = { title: p.title, code: p.code, language: p.language };
+            });
+            setDocumentNonBlocking(ref, {
+                participantId: user.uid,
+                roundId: 2,
+                solutions,
+                submittedAt: serverTimestamp(),
+                autoSubmitted: true,
+            }, { merge: false });
+            autoSubmitted++;
+        }
+
+        // Auto-submit Round 3 if not already submitted
+        if (!r3Data) {
+            const ref = doc(firestore, "participants", user.uid, "submissions", "round3");
+            setDocumentNonBlocking(ref, {
+                participantId: user.uid,
+                roundId: 3,
+                solutions: Object.fromEntries(
+                    leetcodeProblems.map((p) => [
+                        `problem${p.id}`,
+                        { title: p.title, code: p.starterCode.python, language: "python" },
+                    ])
+                ),
+                submittedAt: serverTimestamp(),
+                autoSubmitted: true,
+            }, { merge: false });
+            autoSubmitted++;
+        }
+
+        if (autoSubmitted > 0) {
+            toast({
+                title: "⏰ Time's Up!",
+                description: `${autoSubmitted} unsubmitted round(s) have been auto-submitted.`,
+                variant: "destructive",
+            });
+        } else {
+            toast({
+                title: "⏰ Time's Up!",
+                description: "All rounds were already submitted. Great job!",
+            });
+        }
+    }, [user, firestore, r1Data, r2Data, r3Data, toast]);
 
     if (isUserLoading || (user && isParticipantLoading)) {
         return (
@@ -152,18 +226,15 @@ export default function DashboardLayout({
                         <div className="container mx-auto px-4 sm:px-8 flex h-16 items-center justify-between">
                             <div className="flex items-center gap-4">
                                <SidebarTrigger />
-                               <h1 className="font-headline text-xl font-semibold">
+                               <h1 className="font-headline text-xl font-semibold hidden sm:block">
                                     {pathname === '/dashboard' && 'Dashboard'}
                                     {pathname.startsWith('/dashboard/round') && 'Hackathon Rounds'}
                                     {pathname === '/dashboard/results' && 'My Results'}
                                 </h1>
                             </div>
-                            <div className="flex items-center gap-4">
-                                <div className="flex items-center gap-4 w-full max-w-sm">
-                                    <Progress value={progress} className="w-full" />
-                                    <span className="text-sm font-medium text-muted-foreground">{progress}%</span>
-                                </div>
-                                 <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
+                            <div className="flex items-center gap-3">
+                                <CountdownTimer duration={HACKATHON_DURATION} variant="mini" onTimeUp={handleTimeUp} />
+                                <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
                                     {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                                     <span className="sr-only">Toggle Fullscreen</span>
                                 </Button>

@@ -3,12 +3,13 @@
 import React from 'react';
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bug, ChevronDown, FileText, Home, LogOut, Medal, Users } from "lucide-react";
+import { Bug, ChevronDown, FileText, Home, LogOut, Medal, ShieldX, Users } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 
 export default function AdminLayout({
@@ -19,13 +20,20 @@ export default function AdminLayout({
     const pathname = usePathname();
     const router = useRouter();
     const auth = useAuth();
+    const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
+
+    // Check admin role from Firestore /roles_admin/{uid}
+    const adminRoleRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'roles_admin', user.uid);
+    }, [firestore, user]);
+    const { data: adminRole, isLoading: isAdminLoading } = useDoc<{ role: string }>(adminRoleRef);
 
     React.useEffect(() => {
         if (!isUserLoading && !user) {
             router.replace('/login');
         }
-        // In a real app, you'd also check for admin role here.
     }, [isUserLoading, user, router]);
 
     const getPageTitle = () => {
@@ -41,7 +49,7 @@ export default function AdminLayout({
         router.push('/login');
     };
 
-     if (isUserLoading) {
+     if (isUserLoading || isAdminLoading) {
         return (
              <div className="flex h-screen w-full items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
@@ -50,6 +58,22 @@ export default function AdminLayout({
                 </div>
             </div>
         )
+    }
+
+    // Block non-admin users
+    if (user && !adminRole) {
+        return (
+            <div className="flex h-screen w-full items-center justify-center">
+                <div className="flex flex-col items-center gap-4 text-center">
+                    <ShieldX className="h-16 w-16 text-destructive" />
+                    <h2 className="text-2xl font-bold font-headline">Access Denied</h2>
+                    <p className="text-muted-foreground max-w-sm">
+                        You do not have admin privileges. Please contact the organizer if you believe this is an error.
+                    </p>
+                    <Button onClick={() => router.push('/dashboard')}>Go to Dashboard</Button>
+                </div>
+            </div>
+        );
     }
 
     return (

@@ -1,8 +1,13 @@
+"use client";
+
+import { use } from "react";
 import AptitudeRound from "@/components/dashboard/aptitude-round";
 import DebuggingRound from "@/components/dashboard/debugging-round";
+import LeetcodeRound from "@/components/dashboard/leetcode-round";
 
-export default function RoundPage({ params }: { params: { id: string } }) {
-    const roundId = parseInt(params.id, 10);
+export default function RoundPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = use(params);
+    const roundId = parseInt(id, 10);
 
     const renderRound = () => {
         switch (roundId) {
@@ -11,7 +16,7 @@ export default function RoundPage({ params }: { params: { id: string } }) {
             case 2:
                 return <DebuggingRound roundId={2} />;
             case 3:
-                return <DebuggingRound roundId={3} />;
+                return <LeetcodeRound />;
             default:
                 return <div>Round not found.</div>;
         }

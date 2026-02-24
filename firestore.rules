@@ -87,7 +87,7 @@ service cloud.firestore {
      */
     match /participants/{participantId} {
       allow get: if isOwner(participantId) || isAdmin();
-      allow list: if false; // Disallow listing all participants for privacy.
+      allow list: if isAdmin(); // Admins can list all participants.
       allow create: if isOwner(participantId) && request.resource.data.id == participantId;
       allow update: if (isOwner(participantId) || isAdmin()) && isExistingDoc() && request.resource.data.id == resource.data.id;
       allow delete: if (isOwner(participantId) || isAdmin()) && isExistingDoc();

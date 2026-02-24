@@ -1,73 +1,119 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { aptitudeQuestions, debuggingProblems } from "@/lib/mock-data";
-import { Upload } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { aptitudeQuestions, debuggingProblems, leetcodeProblems } from "@/lib/mock-data";
+import { BrainCircuit, Bug, Code2 } from "lucide-react";
 
 export default function QuestionsPage() {
     return (
         <div className="space-y-8">
-             <div>
+            <div>
                 <h1 className="font-headline text-3xl font-bold">Manage Questions</h1>
-                <p className="text-muted-foreground">Upload, view, and edit questions for each round.</p>
+                <p className="text-muted-foreground">View all questions across the three rounds.</p>
             </div>
 
+            {/* Round 1: Aptitude */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline">Upload Questions</CardTitle>
-                    <CardDescription>Upload a JSON or CSV file to add or update questions for a round.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex items-center gap-4 p-6 border-2 border-dashed rounded-lg">
-                        <Upload className="size-8 text-muted-foreground" />
-                        <div className="space-y-1">
-                            <h3 className="font-semibold">Drag and drop a file or click to upload</h3>
-                            <p className="text-sm text-muted-foreground">Supported formats: JSON, CSV</p>
-                        </div>
-                        <Button variant="outline" className="ml-auto">Choose File</Button>
+                    <div className="flex items-center gap-2">
+                        <BrainCircuit className="h-5 w-5 text-primary" />
+                        <CardTitle className="font-headline">Round 1: Aptitude ({aptitudeQuestions.length} Questions)</CardTitle>
                     </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">Round 1: Aptitude Questions</CardTitle>
                 </CardHeader>
                 <CardContent>
-                     <Table>
+                    <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>#</TableHead>
+                                <TableHead className="w-[60px]">#</TableHead>
                                 <TableHead>Question</TableHead>
+                                <TableHead className="text-right">Options</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                           {aptitudeQuestions.slice(0, 5).map(q => (
-                               <TableRow key={q.id}>
-                                   <TableCell>{q.id}</TableCell>
-                                   <TableCell className="truncate max-w-sm">{q.question}</TableCell>
-                               </TableRow>
-                           ))}
+                            {aptitudeQuestions.slice(0, 10).map((q) => (
+                                <TableRow key={q.id}>
+                                    <TableCell className="font-medium">{q.id}</TableCell>
+                                    <TableCell className="truncate max-w-sm">{q.question.split("\n")[0]}</TableCell>
+                                    <TableCell className="text-right">{q.options.length}</TableCell>
+                                </TableRow>
+                            ))}
+                            {aptitudeQuestions.length > 10 && (
+                                <TableRow>
+                                    <TableCell colSpan={3} className="text-center text-muted-foreground text-sm">
+                                        ... and {aptitudeQuestions.length - 10} more questions
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
-                     </Table>
+                    </Table>
                 </CardContent>
             </Card>
 
+            {/* Round 2: Debugging */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline">Round 2 & 3: Debugging Problems</CardTitle>
+                    <div className="flex items-center gap-2">
+                        <Bug className="h-5 w-5 text-primary" />
+                        <CardTitle className="font-headline">Round 2: Debugging</CardTitle>
+                    </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div>
-                        <h3 className="font-semibold">Round 2</h3>
-                         <p className="text-sm text-muted-foreground mt-1">Python: {debuggingProblems[2].python.title}</p>
-                         <p className="text-sm text-muted-foreground">Java: {debuggingProblems[2].java.title}</p>
+                <CardContent className="space-y-3">
+                    {debuggingProblems.map((problem) => (
+                        <div key={problem.id} className="p-3 bg-muted/50 rounded-lg border">
+                            <div className="flex items-center gap-2 mb-1">
+                                <Badge variant={problem.language === 'python' ? 'default' : 'secondary'}>
+                                    {problem.language === 'python' ? 'Python' : 'Java'}
+                                </Badge>
+                                <span className="font-medium text-sm">{problem.title}</span>
+                            </div>
+                            <p className="text-sm text-muted-foreground">{problem.description}</p>
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+
+            {/* Round 3: Problem Solving */}
+            <Card>
+                <CardHeader>
+                    <div className="flex items-center gap-2">
+                        <Code2 className="h-5 w-5 text-primary" />
+                        <CardTitle className="font-headline">Round 3: Problem Solving ({leetcodeProblems.length} Problems)</CardTitle>
                     </div>
-                    <div>
-                        <h3 className="font-semibold">Round 3</h3>
-                         <p className="text-sm text-muted-foreground mt-1">Python: {debuggingProblems[3].python.title}</p>
-                         <p className="text-sm text-muted-foreground">Java: {debuggingProblems[3].java.title}</p>
-                    </div>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[60px]">#</TableHead>
+                                <TableHead>Title</TableHead>
+                                <TableHead>Difficulty</TableHead>
+                                <TableHead className="text-right">Examples</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {leetcodeProblems.map((p) => (
+                                <TableRow key={p.id}>
+                                    <TableCell className="font-medium">{p.id}</TableCell>
+                                    <TableCell className="font-medium">{p.title}</TableCell>
+                                    <TableCell>
+                                        <Badge
+                                            variant="outline"
+                                            className={
+                                                p.difficulty === "Easy"
+                                                    ? "text-green-600 border-green-500/30"
+                                                    : p.difficulty === "Medium"
+                                                    ? "text-yellow-600 border-yellow-500/30"
+                                                    : "text-red-600 border-red-500/30"
+                                            }
+                                        >
+                                            {p.difficulty}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">{p.examples.length}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
         </div>
